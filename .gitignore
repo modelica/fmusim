@@ -34,5 +34,6 @@ site/
 # generated CLI documentation
 docs/reference.md
 
-# agent configuration
+# agent files
 AGENTS.md
+.agent-scripts/
