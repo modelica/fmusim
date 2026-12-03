@@ -2,7 +2,7 @@ use crate::prepare_fmu;
 use anstream::println;
 use anstyle::Style;
 use anyhow::Context;
-use fmi_rs::model_description::FMIMajorVersion;
+use fmi_rs::{fmu::list_supported_platforms, model_description::FMIMajorVersion};
 use std::io::{self, IsTerminal};
 
 struct GridStyle {
@@ -37,20 +37,7 @@ pub fn show_fmu_info(fmu_file: &str) -> anyhow::Result<()> {
 
     let (unzipdir, xml_path, fmi_major_version) = prepare_fmu(fmu_file)?;
 
-    let entries = std::fs::read_dir(unzipdir.path().join("binaries"))?;
-
-    let mut platform_dirs: Vec<String> = vec![];
-
-    if unzipdir.path().join("sources").is_dir() {
-        platform_dirs.push("c-code".to_string());
-    }
-
-    platform_dirs.extend(
-        entries
-            .filter_map(|res| res.ok())
-            .filter(|entry| entry.file_type().map(|ft| ft.is_dir()).unwrap_or(false))
-            .filter_map(|entry| entry.file_name().into_string().ok()),
-    );
+    let platform_dirs = list_supported_platforms(&unzipdir)?;
 
     let bold = Style::new().bold();
 

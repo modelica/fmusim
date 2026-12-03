@@ -12,9 +12,10 @@ use fmi_rs::model_description::fmi3::{
     Causality as Causality3, ModelDescription as ModelDescription3,
 };
 use fmi_rs::model_description::{FMIMajorVersion, peek_fmi_major_version};
+use fmi_rs::zip::get_zip_entry;
 
+use crate::SimulateArgs;
 use crate::simulate::calculate_simulation_steps;
-use crate::{SimulateArgs, prepare_fmu};
 
 #[derive(Template)]
 #[template(path = "config.toml.askama")]
@@ -45,14 +46,14 @@ impl ConfigTemplate {
 }
 
 fn render_simulation_config(
-    fmu_file: &str,
-    xml_path: &Path,
-    config_file: Option<&Path>,
+    fmu_path: impl AsRef<Path>,
+    config_path: Option<&Path>,
 ) -> anyhow::Result<String> {
-    let fmi_major_version = peek_fmi_major_version(xml_path)
+    let xml = get_zip_entry(&fmu_path, "modelDescription.xml")?;
+    let fmi_major_version = peek_fmi_major_version(&xml)
         .context("Failed to read FMI version from model description")?;
     let working_dir = std::env::current_dir().context("Failed to get current directory")?;
-    let config_dir = config_file
+    let config_dir = config_path
         .and_then(Path::parent)
         .filter(|parent| !parent.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
@@ -61,20 +62,21 @@ fn render_simulation_config(
     } else {
         working_dir.join(config_dir)
     };
-    let filename = Path::new(fmu_file)
+    let filename = fmu_path
+        .as_ref()
         .file_stem()
         .context("FMU path has no filename stem")?
         .to_string_lossy()
         .into_owned();
 
     let mut simulate_args = SimulateArgs {
-        fmu_file: fmu_file.to_owned(),
+        fmu_file: fmu_path.as_ref().to_string_lossy().to_string(),
         ..Default::default()
     };
 
     let (default_experiment, descriptions) = match fmi_major_version {
         FMIMajorVersion::V2 => {
-            let model_description = ModelDescription2::from_path(xml_path)
+            let model_description = ModelDescription2::from_string(&xml)
                 .context("Failed to parse model description")?;
 
             let mut descriptions = HashMap::new();
@@ -96,7 +98,7 @@ fn render_simulation_config(
             (model_description.defaultExperiment, descriptions)
         }
         FMIMajorVersion::V3 => {
-            let model_description = ModelDescription3::from_path(xml_path)
+            let model_description = ModelDescription3::from_string(&xml)
                 .context("Failed to parse model description")?;
 
             let mut descriptions = HashMap::new();
@@ -164,9 +166,7 @@ fn render_simulation_config(
 }
 
 pub fn generate_config(fmu_file: &str, config_file: Option<&str>) -> anyhow::Result<()> {
-    let (_unzipdir, xml_path, _fmi_major_version) = prepare_fmu(fmu_file)?;
-
-    let config = render_simulation_config(fmu_file, &xml_path, config_file.map(Path::new))
+    let config = render_simulation_config(fmu_file, config_file.map(Path::new))
         .context("Failed to generate simulation configuration")?;
 
     if let Some(output_file) = config_file {

@@ -446,8 +446,10 @@ fn prepare_fmu<P: AsRef<Path>>(fmu_path: P) -> anyhow::Result<(TempDir, PathBuf,
 
     let xml_path = unzipdir.path().join("modelDescription.xml");
 
+    let xml = std::fs::read_to_string(&xml_path)?;
+
     let fmi_major_version =
-        peek_fmi_major_version(&xml_path).context("Failed to determine FMI version")?;
+        peek_fmi_major_version(&xml).context("Failed to determine FMI version")?;
 
     Ok((unzipdir, xml_path, fmi_major_version))
 }
