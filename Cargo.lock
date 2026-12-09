@@ -1033,6 +1033,7 @@ version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "07e3a7b0c8286547b28b1940584774bdbb1306da74289986573ef0bb62efe669"
 dependencies = [
+ "annotate-snippets",
  "anyhow",
  "approx",
  "askama",
