@@ -1029,9 +1029,9 @@ dependencies = [
 
 [[package]]
 name = "fmi-rs"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bdb9e8baf1cc274132b2ae79242be103c87c5b784ff99e99d15de0c3626359ae"
+checksum = "07e3a7b0c8286547b28b1940584774bdbb1306da74289986573ef0bb62efe669"
 dependencies = [
  "anyhow",
  "approx",
@@ -1059,9 +1059,9 @@ dependencies = [
 
 [[package]]
 name = "fmi-rs-macros"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0007a90f5938e39b8ac7f2d1fa02c86bf25ceeee63320ece06b9964375e146ad"
+checksum = "9b657531e9bfb2b63e21ca3f775040055d173e2958c6cc3840c3c105901f41e2"
 dependencies = [
  "proc-macro2",
  "quote",
