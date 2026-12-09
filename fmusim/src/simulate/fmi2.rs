@@ -9,6 +9,7 @@ use fmi_rs::sim::fmi2::recorder::Recorder;
 use fmi_rs::sim::fmi2::{SimulationSettings, Trajectories, cs, me};
 use fmi_rs::sim::solver::ForwardEulerFactory;
 use fmi_rs::sundials::solver::cvode::CVodeSolverFactory;
+use fmi_rs::sundials::solver::ida::IdaSolverFactory;
 use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -103,7 +104,7 @@ pub fn simulate_fmu(
             SolverType::Cvode => {
                 me::simulate(&settings, &CVodeSolverFactory, input, recorder.clone())
             }
-            SolverType::Ida => bail!("DAEs are not supported in FMI 2.0"),
+            SolverType::Ida => me::simulate(&settings, &IdaSolverFactory, input, recorder.clone()),
         },
         InterfaceType::CoSimulation => cs::simulate(&settings, input, recorder.clone()),
     };
