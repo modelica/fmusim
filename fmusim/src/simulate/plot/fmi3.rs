@@ -1,4 +1,4 @@
-use fmi_rs::model_description::fmi3::{TypeDefinition, VariableType};
+use fmi_rs::model_description::fmi3::{TypeDefinition, Variability, VariableType};
 use fmi_rs::sim::fmi3::Trajectories;
 
 use super::{Plot, SimulationResults, TimeSeries};
@@ -73,6 +73,7 @@ pub fn simulation_results(
                 _ => continue,
             };
 
+            let discrete = variable.variability != Variability::Continuous;
             let series_name = if size > 1 {
                 format!("{name}[{j}]")
             } else {
@@ -83,7 +84,7 @@ pub fn simulation_results(
                 name: series_name.clone(),
                 time: None,
                 fill: fill.clone(),
-                discrete: false,
+                discrete,
                 reference: false,
                 data,
             });
